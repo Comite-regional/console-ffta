@@ -1,0 +1,1288 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Console de programmation FFTA</title>
+  <style>
+    :root {
+      --bg: #06111b;
+      --metal: #151f29;
+      --metal-2: #0e1720;
+      --metal-3: #22303b;
+      --text: #f6f2e9;
+      --muted: #aab4bd;
+      --line: rgba(223, 237, 248, .18);
+      --blue: #18aaff;
+      --red: #ff453e;
+      --yellow: #ffd51e;
+      --green: #78dc3f;
+      --violet: #b35cff;
+      --orange: #ff8a12;
+      --cyan: #48d7ff;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .48);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 50% -18%, rgba(61, 142, 214, .32), transparent 34rem),
+        linear-gradient(180deg, #071724 0%, #06101a 58%, #04090f 100%);
+      overflow-x: hidden;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+
+    .app {
+      width: min(1540px, calc(100vw - 26px));
+      margin: 0 auto;
+      padding: 18px 0 24px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .title-block {
+      text-align: center;
+      min-width: 0;
+    }
+
+    .title-block h1 {
+      font-size: clamp(38px, 5vw, 72px);
+      line-height: .9;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      text-shadow: 0 5px 0 rgba(0,0,0,.45), 0 0 18px rgba(255,255,255,.18);
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      font-size: clamp(20px, 2.2vw, 34px);
+      font-weight: 850;
+      font-style: italic;
+      line-height: 1.05;
+      text-shadow: 0 3px 6px rgba(0,0,0,.55);
+    }
+
+    .subtitle span {
+      color: var(--yellow);
+    }
+
+    .programmer {
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 12px;
+      align-items: center;
+      min-height: 94px;
+      border: 1px solid rgba(255,255,255,.36);
+      border-radius: 8px;
+      padding: 14px;
+      background: rgba(13, 24, 35, .74);
+      box-shadow: inset 0 0 18px rgba(255,255,255,.04), 0 14px 28px rgba(0,0,0,.22);
+    }
+
+    .bulb {
+      display: grid;
+      place-items: center;
+      color: var(--yellow);
+      font-size: 46px;
+      line-height: 1;
+      text-shadow: 0 0 14px rgba(255,213,30,.55);
+    }
+
+    .programmer strong {
+      display: block;
+      color: var(--yellow);
+      font-size: 18px;
+      text-transform: uppercase;
+    }
+
+    .programmer p {
+      color: #fff;
+      font-size: 16px;
+      line-height: 1.28;
+    }
+
+    .mixer-shell {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr) 180px;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .side-panel,
+    .mixer,
+    .diagnostic-dock,
+    .timeline {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(37,51,64,.95), rgba(10,18,28,.98));
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.08);
+    }
+
+    .side-panel,
+    .diagnostic-dock {
+      border-radius: 8px;
+      padding: 18px 14px;
+    }
+
+    .side-panel {
+      display: grid;
+      align-content: center;
+      gap: 22px;
+      text-align: center;
+    }
+
+    .panel-label {
+      font-size: 15px;
+      font-weight: 950;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+
+    .panel-label.up {
+      color: var(--green);
+    }
+
+    .panel-label.down {
+      color: var(--red);
+    }
+
+    .arrow {
+      font-size: 42px;
+      font-weight: 1000;
+      line-height: .7;
+    }
+
+    .side-panel p,
+    .diagnostic-dock p {
+      color: #f6f2e9;
+      font-size: 14px;
+      line-height: 1.28;
+    }
+
+    .divider {
+      height: 1px;
+      background: repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 6px, transparent 6px 13px);
+      opacity: .7;
+    }
+
+    .mixer {
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .mixer-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      padding: 16px 18px;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.04), transparent),
+        rgba(0,0,0,.16);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      margin-bottom: 5px;
+      color: rgba(246,242,233,.64);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .cycle-title {
+      font-size: clamp(19px, 2vw, 30px);
+      font-weight: 950;
+      line-height: 1.05;
+    }
+
+    .cycle-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pill {
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 999px;
+      padding: 6px 10px;
+      color: rgba(246,242,233,.92);
+      background: rgba(255,255,255,.05);
+      font-size: 12px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .score {
+      min-width: 112px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 8px;
+      padding: 11px 12px;
+      text-align: center;
+      background: rgba(7,13,20,.7);
+      box-shadow: inset 0 0 18px rgba(0,0,0,.35);
+    }
+
+    .score span {
+      display: block;
+      color: rgba(246,242,233,.68);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .score strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .channels {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(126px, 1fr));
+      min-height: 430px;
+    }
+
+    .channel {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 242px 42px 58px;
+      gap: 8px;
+      min-width: 0;
+      padding: 14px 12px 16px;
+      border-right: 1px solid rgba(255,255,255,.18);
+      background:
+        radial-gradient(circle at 50% 4%, color-mix(in srgb, currentColor 18%, transparent), transparent 70px),
+        linear-gradient(180deg, rgba(255,255,255,.04), rgba(0,0,0,.1));
+      color: var(--channel-color);
+    }
+
+    .channel:last-child {
+      border-right: 0;
+    }
+
+    .channel > * {
+      min-width: 0;
+    }
+
+    .icon-disc {
+      display: grid;
+      place-items: center;
+      width: 78px;
+      height: 78px;
+      margin: 0 auto;
+      border: 2px solid currentColor;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,.09), rgba(0,0,0,.36) 62%);
+      box-shadow: 0 0 18px color-mix(in srgb, currentColor 42%, transparent), inset 0 0 0 7px rgba(0,0,0,.28);
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .icon-disc svg {
+      width: 46px;
+      height: 46px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 3.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 8px currentColor);
+    }
+
+    .channel h2 {
+      min-height: 54px;
+      color: currentColor;
+      font-size: 20px;
+      font-weight: 950;
+      line-height: 1.03;
+      text-align: center;
+      text-transform: uppercase;
+      text-shadow: 0 0 12px color-mix(in srgb, currentColor 50%, transparent), 0 3px 0 rgba(0,0,0,.34);
+    }
+
+    .question {
+      min-height: 54px;
+      margin-top: 6px;
+      color: #fff;
+      font-size: 13px;
+      line-height: 1.16;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .rail-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 242px;
+    }
+
+    .target-track {
+      position: absolute;
+      width: 26px;
+      height: 232px;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 999px;
+      background: #05090d;
+      overflow: hidden;
+      box-shadow: inset 0 0 10px #000, 0 0 16px color-mix(in srgb, currentColor 22%, transparent);
+    }
+
+    .target-marker {
+      position: absolute;
+      left: -7px;
+      width: 40px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.88);
+      opacity: .68;
+      box-shadow: 0 0 8px currentColor;
+      transform: translateY(1px);
+    }
+
+    .current-fill {
+      position: absolute;
+      bottom: 0;
+      left: 6px;
+      width: 12px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: .86;
+      box-shadow: 0 0 18px currentColor;
+      transition: height .18s ease;
+    }
+
+    .scale {
+      position: absolute;
+      right: 8px;
+      top: 22px;
+      display: grid;
+      gap: 6px;
+      color: currentColor;
+      font-size: 18px;
+      line-height: .72;
+      opacity: .76;
+      text-shadow: 0 0 10px currentColor;
+      pointer-events: none;
+    }
+
+    .minmax {
+      position: absolute;
+      right: 3px;
+      top: 0;
+      display: grid;
+      height: 238px;
+      align-content: space-between;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 850;
+      pointer-events: none;
+    }
+
+    input[type="range"] {
+      position: relative;
+      z-index: 2;
+      width: 232px;
+      height: 44px;
+      margin: 0;
+      transform: rotate(-90deg);
+      appearance: none;
+      background: transparent;
+      color: currentColor;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.18);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 52px;
+      height: 28px;
+      margin-top: -10px;
+      border: 3px solid color-mix(in srgb, currentColor 82%, white);
+      border-radius: 7px;
+      background: linear-gradient(180deg, color-mix(in srgb, currentColor 72%, white), currentColor 56%, color-mix(in srgb, currentColor 70%, black));
+      box-shadow: 0 8px 18px rgba(0,0,0,.55), 0 0 16px color-mix(in srgb, currentColor 52%, transparent);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.18);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 48px;
+      height: 24px;
+      border: 3px solid color-mix(in srgb, currentColor 82%, white);
+      border-radius: 7px;
+      background: currentColor;
+      box-shadow: 0 8px 18px rgba(0,0,0,.55), 0 0 16px currentColor;
+    }
+
+    .value {
+      display: grid;
+      place-items: center;
+      width: 80px;
+      height: 38px;
+      justify-self: center;
+      border: 1px solid color-mix(in srgb, currentColor 60%, transparent);
+      border-radius: 7px;
+      background: rgba(0,0,0,.48);
+      color: #fff;
+      font-size: 21px;
+      font-weight: 950;
+      line-height: 1;
+      text-shadow: 0 0 10px currentColor;
+    }
+
+    .hint {
+      align-self: end;
+      color: rgba(246,242,233,.76);
+      font-size: 12px;
+      line-height: 1.18;
+      text-align: center;
+    }
+
+    .console-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 18px 16px;
+      border-top: 1px solid var(--line);
+      background: rgba(0,0,0,.22);
+    }
+
+    .action {
+      min-height: 44px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 7px;
+      padding: 10px 15px;
+      color: #fff;
+      background: linear-gradient(180deg, #1a86c4, #0a4c78);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 10px 18px rgba(0,0,0,.24);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .action.secondary {
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+    }
+
+    .action:focus-visible,
+    input:focus-visible {
+      outline: 3px solid rgba(72,215,255,.75);
+      outline-offset: 3px;
+    }
+
+    .diagnostic-dock {
+      display: grid;
+      align-content: start;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .dock-icon {
+      color: var(--cyan);
+      font-size: 48px;
+      line-height: 1;
+      text-shadow: 0 0 18px rgba(72,215,255,.45);
+    }
+
+    .dock-title {
+      color: var(--cyan);
+      font-size: 20px;
+      font-weight: 950;
+      text-transform: uppercase;
+      text-shadow: 0 0 12px rgba(72,215,255,.5);
+    }
+
+    .status {
+      border: 1px solid rgba(255,255,255,.16);
+      border-left: 5px solid var(--cyan);
+      border-radius: 8px;
+      padding: 11px;
+      background: rgba(0,0,0,.24);
+      text-align: left;
+    }
+
+    .status.good {
+      border-left-color: var(--green);
+    }
+
+    .status.warn {
+      border-left-color: var(--yellow);
+    }
+
+    .status.bad {
+      border-left-color: var(--red);
+    }
+
+    .status-title {
+      font-size: 15px;
+      font-weight: 950;
+      margin-bottom: 5px;
+    }
+
+    .status-text {
+      color: rgba(246,242,233,.78);
+      font-size: 13px;
+      line-height: 1.28;
+    }
+
+    .objective-box {
+      display: grid;
+      gap: 8px;
+      padding-top: 8px;
+    }
+
+    .objective-box .target-small {
+      justify-self: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--yellow) 0 18%, var(--red) 19% 40%, var(--blue) 41% 64%, #fff 65% 100%);
+      box-shadow: 0 0 16px rgba(255,69,62,.5);
+    }
+
+    .objective-box strong {
+      color: var(--red);
+      font-size: 19px;
+      text-transform: uppercase;
+    }
+
+    .checks {
+      display: none;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: 150px repeat(5, minmax(140px, 1fr));
+      gap: 0;
+      margin-top: 12px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .timeline-title,
+    .period {
+      min-height: 86px;
+      border-right: 1px solid rgba(255,255,255,.16);
+      padding: 14px;
+    }
+
+    .timeline-title {
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.05);
+      font-weight: 950;
+      text-transform: uppercase;
+      line-height: 1.14;
+    }
+
+    .period {
+      position: relative;
+      display: grid;
+      align-content: center;
+      gap: 3px;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--period-color) 38%, transparent), rgba(255,255,255,.02));
+      box-shadow: inset 0 0 18px rgba(0,0,0,.28);
+    }
+
+    .period:last-child {
+      border-right: 0;
+    }
+
+    .period strong {
+      color: var(--period-color);
+      font-size: 18px;
+      text-transform: uppercase;
+    }
+
+    .period span {
+      color: #fff;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .months {
+      grid-column: 2 / -1;
+      display: grid;
+      grid-template-columns: repeat(11, minmax(58px, 1fr));
+      gap: 6px;
+      padding: 8px 12px;
+      border-top: 1px solid rgba(255,255,255,.13);
+      background: rgba(0,0,0,.3);
+    }
+
+    .month {
+      min-height: 30px;
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      color: #f6f2e9;
+      font-weight: 900;
+      background: rgba(255,255,255,.04);
+    }
+
+    .month.focus {
+      border-color: var(--red);
+      background: rgba(255,69,62,.18);
+      box-shadow: 0 0 14px rgba(255,69,62,.35);
+    }
+
+    .caption {
+      margin-top: 10px;
+      color: var(--cyan);
+      text-align: center;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    @supports not (color: color-mix(in srgb, red, blue)) {
+      .channel {
+        background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.12));
+      }
+
+      .icon-disc,
+      .target-track,
+      .value {
+        box-shadow: 0 10px 20px rgba(0,0,0,.35);
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        border-color: #fff;
+        background: currentColor;
+      }
+    }
+
+    @media (max-width: 1380px) {
+      .mixer-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .side-panel,
+      .diagnostic-dock {
+        display: none;
+      }
+    }
+
+    @media (max-width: 1180px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .programmer {
+        width: min(520px, 100%);
+        justify-self: center;
+      }
+
+      .channels {
+        grid-template-columns: repeat(3, minmax(130px, 1fr));
+      }
+
+      .channel:nth-child(3) {
+        border-right: 0;
+      }
+
+      .timeline {
+        grid-template-columns: 1fr;
+      }
+
+      .timeline-title,
+      .period {
+        min-height: auto;
+        border-right: 0;
+        border-bottom: 1px solid rgba(255,255,255,.14);
+      }
+
+      .months {
+        grid-column: auto;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .app {
+        width: min(100vw - 16px, 1540px);
+        padding-top: 10px;
+      }
+
+      .title-block h1 {
+        font-size: clamp(30px, 10vw, 40px);
+      }
+
+      .subtitle {
+        font-size: 20px;
+      }
+
+      .programmer {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .mixer-top {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+
+      .score {
+        justify-self: stretch;
+      }
+
+      .channels {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .channel {
+        grid-template-rows: auto 216px 40px 52px;
+        padding: 12px 8px;
+      }
+
+      .icon-disc {
+        width: 62px;
+        height: 62px;
+        font-size: 27px;
+      }
+
+      .channel h2 {
+        min-height: 44px;
+        font-size: 16px;
+      }
+
+      .question {
+        min-height: 56px;
+        font-size: 12px;
+      }
+
+      .rail-wrap {
+        min-height: 216px;
+      }
+
+      .target-track {
+        height: 198px;
+      }
+
+      .minmax {
+        height: 204px;
+        right: -1px;
+      }
+
+      .scale {
+        right: 3px;
+      }
+
+      input[type="range"] {
+        width: 198px;
+      }
+
+      .console-actions {
+        padding: 12px;
+      }
+
+      .action {
+        flex: 1 1 145px;
+      }
+
+      .months {
+        grid-template-columns: repeat(4, minmax(58px, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="hero" aria-label="Présentation de la programmation">
+      <div class="title-block">
+        <h1>La programmation</h1>
+        <p class="subtitle">Régler les bons paramètres <span>au bon moment !</span></p>
+      </div>
+      <aside class="programmer">
+        <div class="bulb" aria-hidden="true">☼</div>
+        <p><strong>Programmer,</strong> c'est ajuster les bons paramètres pour atteindre l'objectif.</p>
+      </aside>
+    </header>
+
+    <section class="mixer-shell">
+      <aside class="side-panel" aria-label="Principe des curseurs">
+        <div>
+          <div class="panel-label up">Augmenter</div>
+          <div class="arrow" style="color: var(--green);">⌃</div>
+          <p>Plus on monte, plus l'accent est mis sur ce paramètre.</p>
+        </div>
+        <div class="divider"></div>
+        <div>
+          <div class="panel-label down">Diminuer</div>
+          <div class="arrow" style="color: var(--red);">⌄</div>
+          <p>Plus on descend, plus l'accent est réduit sur ce paramètre.</p>
+        </div>
+      </aside>
+
+      <section class="mixer" aria-label="Tableau de bord du cycle">
+        <div class="mixer-top">
+          <div>
+            <p class="eyebrow">Tableau de bord du cycle</p>
+            <div class="cycle-title">Thème de mouvement : utiliser le bloc arrière</div>
+            <div class="cycle-meta" aria-label="Informations du cycle">
+              <span class="pill">Cycle 1</span>
+              <span class="pill">4 semaines</span>
+              <span class="pill">Développement technique</span>
+              <span class="pill">Première compétition en mai</span>
+            </div>
+          </div>
+          <div class="score" aria-live="polite">
+            <span>Cohérence</span>
+            <strong id="score">0</strong>
+          </div>
+        </div>
+
+        <div class="channels" id="channels"></div>
+
+        <div class="console-actions">
+          <button class="action" id="validate" type="button">Valider le réglage</button>
+          <button class="action secondary" id="target" type="button">Voir le réglage attendu</button>
+          <button class="action secondary" id="reset" type="button">Remettre à zéro</button>
+        </div>
+      </section>
+
+      <aside class="diagnostic-dock" aria-label="Diagnostic pédagogique">
+        <div class="dock-icon" aria-hidden="true">↻</div>
+        <div>
+          <div class="dock-title">Ajuster</div>
+          <p>Observer, évaluer, ajuster... et recommencer.</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="status" id="status">
+          <div class="status-title" id="statusTitle">Commence par placer les curseurs.</div>
+          <p class="status-text" id="statusText">Pour ce cycle technique, la priorité est de sentir, répéter puis automatiser l'utilisation du bloc arrière.</p>
+        </div>
+
+        <div class="objective-box">
+          <div class="target-small" aria-hidden="true"></div>
+          <strong>Objectif</strong>
+          <p>Atteindre la meilleure version de nos archers.</p>
+        </div>
+
+        <div class="checks" id="checks"></div>
+      </aside>
+    </section>
+
+    <section class="timeline" aria-label="Périodes de la saison">
+      <div class="timeline-title">Les périodes<br>de la saison</div>
+      <div class="period" style="--period-color: var(--violet);">
+        <strong>Reprise</strong>
+        <span>Reprendre les bases</span>
+      </div>
+      <div class="period" style="--period-color: var(--blue);">
+        <strong>Développement</strong>
+        <span>Construire et progresser</span>
+      </div>
+      <div class="period" style="--period-color: var(--red);">
+        <strong>Pré-compétition</strong>
+        <span>Se préparer à performer</span>
+      </div>
+      <div class="period" style="--period-color: var(--yellow);">
+        <strong>Compétition</strong>
+        <span>Atteindre l'objectif</span>
+      </div>
+      <div class="period" style="--period-color: var(--violet);">
+        <strong>Transition</strong>
+        <span>Récupérer et préparer la suite</span>
+      </div>
+      <div class="months" aria-label="Mois de la saison">
+        <div class="month">Sept</div>
+        <div class="month">Oct</div>
+        <div class="month">Nov</div>
+        <div class="month">Déc</div>
+        <div class="month">Jan</div>
+        <div class="month">Fév</div>
+        <div class="month">Mar</div>
+        <div class="month">Avr</div>
+        <div class="month focus">Mai</div>
+        <div class="month">Juin</div>
+        <div class="month">Juil</div>
+      </div>
+    </section>
+    <p class="caption">Évaluer · Ajuster · Progresser</p>
+  </main>
+
+  <script>
+    const settings = [
+      {
+        id: "objectif",
+        label: "Objectif",
+        value: 0,
+        target: 70,
+        color: "blue",
+        icon: "target",
+        question: "Que voulons-nous améliorer ?",
+        hint: "Le sous-objectif donne le sens du cycle."
+      },
+      {
+        id: "intensite",
+        label: "Intensité",
+        value: 0,
+        target: 40,
+        color: "red",
+        icon: "gauge",
+        question: "À quelle intensité travaillons-nous ?",
+        hint: "Pression limitée, situations contrôlées."
+      },
+      {
+        id: "volume",
+        label: "Volume de flèches",
+        value: 0,
+        target: 100,
+        color: "yellow",
+        icon: "arrows",
+        question: "Combien de flèches tirons-nous ?",
+        hint: "Répéter beaucoup pour maîtriser puis automatiser."
+      },
+      {
+        id: "technique",
+        label: "Technique",
+        value: 0,
+        target: 90,
+        color: "green",
+        icon: "archer",
+        question: "Sur quels aspects techniques travaillons-nous ?",
+        hint: "Omoplate, traction, continuité, relâchement."
+      },
+      {
+        id: "mental",
+        label: "Mental",
+        value: 0,
+        target: 35,
+        color: "violet",
+        icon: "brain",
+        question: "Quel travail mental mettons-nous en place ?",
+        hint: "Routine simple et attention dirigée."
+      },
+      {
+        id: "recuperation",
+        label: "Récupération",
+        value: 0,
+        target: 50,
+        color: "orange",
+        icon: "recovery",
+        question: "Comment favorisons-nous la récupération ?",
+        hint: "Pauses pour préserver la qualité du mouvement."
+      }
+    ];
+
+    const colorMap = {
+      blue: "var(--blue)",
+      red: "var(--red)",
+      yellow: "var(--yellow)",
+      green: "var(--green)",
+      violet: "var(--violet)",
+      orange: "var(--orange)"
+    };
+
+    const channels = document.querySelector("#channels");
+    const score = document.querySelector("#score");
+    const checks = document.querySelector("#checks");
+    const statusBox = document.querySelector("#status");
+    const statusTitle = document.querySelector("#statusTitle");
+    const statusText = document.querySelector("#statusText");
+    const validateButton = document.querySelector("#validate");
+    const targetButton = document.querySelector("#target");
+    const resetButton = document.querySelector("#reset");
+
+    let hasValidated = false;
+
+    function iconSvg(name) {
+      const icons = {
+        target: `
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="30" cy="34" r="18"></circle>
+            <circle cx="30" cy="34" r="10"></circle>
+            <circle cx="30" cy="34" r="3"></circle>
+            <path d="M42 22l12-12"></path>
+            <path d="M45 10h9v9"></path>
+            <path d="M39 25l13 4"></path>
+          </svg>`,
+        gauge: `
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M12 42a22 22 0 1 1 40 0"></path>
+            <path d="M18 42h28"></path>
+            <path d="M24 20l4 8"></path>
+            <path d="M40 20l-4 8"></path>
+            <path d="M18 31l8 3"></path>
+            <path d="M46 31l-8 3"></path>
+            <path d="M32 41l15-17"></path>
+            <circle cx="32" cy="41" r="4"></circle>
+          </svg>`,
+        arrows: `
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M18 52V16"></path>
+            <path d="M12 22l6-8 6 8"></path>
+            <path d="M32 52V10"></path>
+            <path d="M26 16l6-8 6 8"></path>
+            <path d="M46 52V24"></path>
+            <path d="M40 30l6-8 6 8"></path>
+            <path d="M12 52h40"></path>
+          </svg>`,
+        archer: `
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="25" cy="13" r="5"></circle>
+            <path d="M24 20l-2 15 12 8"></path>
+            <path d="M23 25l16-1"></path>
+            <path d="M40 12c10 10 10 30 0 40"></path>
+            <path d="M40 24l13 2"></path>
+            <path d="M34 43l-7 12"></path>
+            <path d="M22 35l-9 12"></path>
+          </svg>`,
+        brain: `
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M25 50c-8 0-13-5-13-12 0-5 3-9 8-10-1-7 4-13 11-13 4 0 7 2 9 5 7 0 12 5 12 12 0 4-2 8-5 10 1 6-4 11-10 11-5 0-8-2-10-5"></path>
+            <path d="M31 15v36"></path>
+            <path d="M22 28c5 0 8 3 8 8"></path>
+            <path d="M40 21c-4 1-7 4-7 8"></path>
+            <path d="M41 42c-3-4-7-5-11-3"></path>
+            <path d="M19 38c3-2 6-2 9 0"></path>
+          </svg>`,
+        recovery: `
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M12 43h40"></path>
+            <path d="M18 43V29"></path>
+            <path d="M18 31h22c6 0 10 4 10 10v2"></path>
+            <circle cx="25" cy="24" r="5"></circle>
+            <path d="M30 24h12"></path>
+            <path d="M12 50h40"></path>
+          </svg>`
+      };
+
+      return icons[name] || icons.target;
+    }
+
+    function renderChannels() {
+      channels.innerHTML = settings.map((setting) => `
+        <article class="channel" style="--channel-color:${colorMap[setting.color]}">
+          <div>
+            <div class="icon-disc" aria-hidden="true">${iconSvg(setting.icon)}</div>
+            <h2>${setting.label}</h2>
+            <p class="question">${setting.question}</p>
+          </div>
+          <div class="rail-wrap">
+            <div class="target-track" aria-hidden="true">
+              <div class="target-marker" style="bottom:${setting.target}%"></div>
+              <div class="current-fill" id="${setting.id}-fill" style="height:${setting.value}%"></div>
+            </div>
+            <div class="minmax" aria-hidden="true"><span>MAX</span><span>MIN</span></div>
+            <div class="scale" aria-hidden="true">
+              <span>⌃</span><span>⌃</span><span>⌃</span><span>⌃</span><span>⌃</span><span>⌃</span><span>⌃</span><span>⌃</span><span>⌃</span><span>⌃</span>
+            </div>
+            <input
+              id="${setting.id}"
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              value="${setting.value}"
+              aria-label="${setting.label}">
+          </div>
+          <div class="value" id="${setting.id}-value">${setting.value}%</div>
+          <div class="hint">${setting.hint}</div>
+        </article>
+      `).join("");
+
+      settings.forEach((setting) => {
+        document.querySelector(`#${setting.id}`).addEventListener("input", (event) => {
+          setting.value = Number(event.target.value);
+          document.querySelector(`#${setting.id}-value`).textContent = `${setting.value}%`;
+          document.querySelector(`#${setting.id}-fill`).style.height = `${setting.value}%`;
+          hasValidated = false;
+          updateDiagnostic();
+        });
+      });
+    }
+
+    function getCoherence() {
+      const hasStarted = settings.some((setting) => setting.value > 0);
+
+      if (!hasStarted) {
+        return 0;
+      }
+
+      const averageGap = settings.reduce((total, setting) => {
+        return total + Math.abs(setting.value - setting.target);
+      }, 0) / settings.length;
+
+      return Math.max(0, Math.round(100 - averageGap * 1.35));
+    }
+
+    function getChecks() {
+      const byId = Object.fromEntries(settings.map((setting) => [setting.id, setting.value]));
+
+      return [
+        {
+          text: "La technique est prioritaire pour installer l'utilisation du bloc arrière.",
+          state: byId.technique >= 80 ? "ok" : "error"
+        },
+        {
+          text: "Le volume est maximal pour multiplier les répétitions utiles.",
+          state: byId.volume >= 90 ? "ok" : byId.volume >= 70 ? "alert" : "error"
+        },
+        {
+          text: "L'intensité reste maîtrisée pour laisser l'archer sentir et corriger son mouvement.",
+          state: byId.intensite <= 55 ? "ok" : "alert"
+        },
+        {
+          text: "Le sous-objectif reste clairement posé avant d'ajuster les paramètres.",
+          state: byId.objectif >= 55 ? "ok" : "alert"
+        }
+      ];
+    }
+
+    function getMessage(coherence) {
+      const byId = Object.fromEntries(settings.map((setting) => [setting.id, setting.value]));
+
+      if (!hasValidated) {
+        return {
+          tone: "neutral",
+          title: "Réglage en cours",
+          text: "Ajuste les curseurs, puis valide pour obtenir un retour pédagogique."
+        };
+      }
+
+      if (byId.technique < 70) {
+        return {
+          tone: "bad",
+          title: "Réglage incohérent",
+          text: "Le thème porte sur l'utilisation du bloc arrière : le curseur Technique doit être prioritaire dans ce cycle."
+        };
+      }
+
+      if (byId.volume < 70) {
+        return {
+          tone: "warn",
+          title: "Volume insuffisant",
+          text: "En développement technique, le volume doit être très haut : c'est la répétition qui permet de sentir, maîtriser puis automatiser l'utilisation du bloc arrière."
+        };
+      }
+
+      if (byId.intensite > 60) {
+        return {
+          tone: "warn",
+          title: "Intensité trop haute",
+          text: "En cycle technique, la pression doit rester limitée. L'archer doit pouvoir rester concentré sur ses sensations de traction et de continuité."
+        };
+      }
+
+      if (byId.objectif < 45) {
+        return {
+          tone: "warn",
+          title: "Objectif trop faible",
+          text: "Avant de régler les paramètres, le cycle doit garder un thème clair : utiliser le bloc arrière dans le mouvement."
+        };
+      }
+
+      if (coherence >= 78) {
+        return {
+          tone: "good",
+          title: "Bon réglage",
+          text: "Tu privilégies la technique et un volume maximal de répétitions. L'intensité reste modérée pour sentir, maîtriser puis automatiser l'utilisation du bloc arrière."
+        };
+      }
+
+      return {
+        tone: "warn",
+        title: "Réglage presque cohérent",
+        text: "La logique générale est bonne. Rapproche les curseurs du profil attendu pour rendre le cycle plus lisible."
+      };
+    }
+
+    function updateDiagnostic() {
+      const coherence = getCoherence();
+      const message = getMessage(coherence);
+      const currentChecks = getChecks();
+
+      score.textContent = coherence;
+      statusBox.className = `status ${message.tone === "neutral" ? "" : message.tone}`;
+      statusTitle.textContent = message.title;
+      statusText.textContent = message.text;
+
+      checks.innerHTML = currentChecks.map((check) => {
+        const mark = check.state === "ok" ? "✓" : check.state === "alert" ? "!" : "×";
+        return `
+          <div class="check ${check.state}">
+            <span class="mark">${mark}</span>
+            <span>${check.text}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setValues(values) {
+      settings.forEach((setting) => {
+        setting.value = values[setting.id] ?? setting.value;
+        const input = document.querySelector(`#${setting.id}`);
+        const value = document.querySelector(`#${setting.id}-value`);
+        const fill = document.querySelector(`#${setting.id}-fill`);
+        input.value = setting.value;
+        value.textContent = `${setting.value}%`;
+        fill.style.height = `${setting.value}%`;
+      });
+      updateDiagnostic();
+    }
+
+    validateButton.addEventListener("click", () => {
+      hasValidated = true;
+      updateDiagnostic();
+    });
+
+    targetButton.addEventListener("click", () => {
+      hasValidated = true;
+      setValues(Object.fromEntries(settings.map((setting) => [setting.id, setting.target])));
+    });
+
+    resetButton.addEventListener("click", () => {
+      hasValidated = false;
+      setValues(Object.fromEntries(settings.map((setting) => [setting.id, 0])));
+    });
+
+    renderChannels();
+    updateDiagnostic();
+  </script>
+</body>
+</html>
